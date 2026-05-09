@@ -1,0 +1,156 @@
+package ru.netology.animations.ui
+
+import android.animation.ValueAnimator
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.PointF
+import android.graphics.RectF
+import android.util.AttributeSet
+import android.view.View
+import android.view.animation.LinearInterpolator
+import androidx.core.content.withStyledAttributes
+import ru.netology.animations.R
+import ru.netology.animations.util.AndroidUtils
+import kotlin.math.cos
+import kotlin.math.min
+import kotlin.math.sin
+import kotlin.random.Random
+
+class StatsView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+    defStyleAttr: Int = 0,
+    defStyleRes: Int = 0,
+) : View(context, attrs, defStyleAttr, defStyleRes) {
+    private var radius = 0F
+    private var center = PointF(0F, 0F)
+    private var oval = RectF(0F, 0F, 0F, 0F)
+
+    private var lineWidth = AndroidUtils.dp(context, 5F).toFloat()
+    private var fontSize = AndroidUtils.dp(context, 40F).toFloat()
+    private var colors = emptyList<Int>()
+
+    private var progress = 0F
+    private var valueAnimator: ValueAnimator? = null
+    private var currentRotation = 0F  // Текущий угол поворота в градусах
+
+    init {
+        context.withStyledAttributes(attrs, R.styleable.StatsView) {
+            lineWidth = getDimension(R.styleable.StatsView_lineWidth, lineWidth)
+            fontSize = getDimension(R.styleable.StatsView_fontSize, fontSize)
+            val resId = getResourceId(R.styleable.StatsView_colors, 0)
+            colors = resources.getIntArray(resId).toList()
+        }
+    }
+
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = lineWidth
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
+    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        textAlign = Paint.Align.CENTER
+        textSize = fontSize
+    }
+
+    private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+    }
+
+    var data: List<Float> = emptyList()
+        set(value) {
+            field = value
+            update()
+        }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        radius = min(w, h) / 2F - lineWidth / 2
+        center = PointF(w / 2F, h / 2F)
+        oval = RectF(
+            center.x - radius, center.y - radius,
+            center.x + radius, center.y + radius,
+        )
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        if (data.isEmpty()) {
+            return
+        }
+
+        var startFrom = -90F + currentRotation
+        for ((index, datum) in data.withIndex()) {
+            val angle = 360F * datum
+            paint.color = colors.getOrNull(index) ?: randomColor()
+            canvas.drawArc(
+                oval,
+                startFrom,
+                angle * progress,
+                false,
+                paint
+            )
+            startFrom += angle
+        }
+
+        // Рисуем точку-индикатор вверху (на 12 часов) цветом первого сегмента
+        if (data.isNotEmpty() && colors.isNotEmpty()) {
+            val firstColor = colors[0]
+            val dotRadius = lineWidth * 0.5f // Размер точки пропорционален толщине линии
+            // Позиция точки сверху (угол -90 градусов = 12 часов)
+            val dotAngle = Math.toRadians(-90.0 + currentRotation) // коректируем расположение при посороте
+            val dotX = center.x + radius * cos(dotAngle).toFloat()
+            val dotY = center.y + radius * sin(dotAngle).toFloat()
+
+            dotPaint.color = firstColor
+            canvas.drawCircle(dotX, dotY, dotRadius, dotPaint)
+        }
+
+        // Текст остаётся без изменений — не поворачивается
+        canvas.drawText(
+            "%.2f%%".format(data.sum() * 100),
+            center.x,
+            center.y + textPaint.textSize / 4,
+            textPaint,
+        )
+    }
+
+    private fun update() {
+        // Останавливаем предыдущие анимации
+        valueAnimator?.let {
+            it.removeAllListeners()
+            it.cancel()
+        }
+
+        progress = 0F
+        currentRotation = 0F
+
+        // Одна анимация: одновременно увеличиваем progress от 0 до 1 и rotation от 0 до 360
+        valueAnimator = ValueAnimator.ofFloat(0F, 1F).apply {
+            addUpdateListener { anim ->
+                val fraction = anim.animatedValue as Float
+                progress = fraction  // Заполнение идёт от 0 до 1
+                currentRotation = fraction * 360F // Поворот идёт от 0 до 360
+                invalidate()
+            }
+            duration = 5000  // Длительность анимации (можно настроить)
+            interpolator = LinearInterpolator()
+        }.also {
+            it.start()
+        }
+
+//        valueAnimator = ValueAnimator.ofFloat(0F, 1F).apply {
+//            addUpdateListener { anim ->
+//                progress = anim.animatedValue as Float
+//                invalidate()
+//            }
+//            duration = 500
+//            interpolator = LinearInterpolator()
+//        }.also {
+//            it.start()
+//        }
+    }
+
+    private fun randomColor() = Random.nextInt(0xFF000000.toInt(), 0xFFFFFFFF.toInt())
+}
