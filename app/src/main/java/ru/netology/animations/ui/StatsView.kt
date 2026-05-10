@@ -26,14 +26,14 @@ class StatsView @JvmOverloads constructor(
     private var radius = 0F
     private var center = PointF(0F, 0F)
     private var oval = RectF(0F, 0F, 0F, 0F)
-
     private var lineWidth = AndroidUtils.dp(context, 5F).toFloat()
     private var fontSize = AndroidUtils.dp(context, 40F).toFloat()
     private var colors = emptyList<Int>()
-
     private var progress = 0F
     private var valueAnimator: ValueAnimator? = null
     private var currentRotation = 0F  // Текущий угол поворота в градусах
+    private var segmentProgress = mutableListOf<Float>() // Прогрес для каждого сегмента
+    private var currentAnimatingSegment = 0 // Какой сегмент сейчас анимируется
 
     init {
         context.withStyledAttributes(attrs, R.styleable.StatsView) {
@@ -82,16 +82,26 @@ class StatsView @JvmOverloads constructor(
 
         var startFrom = -90F + currentRotation
         for ((index, datum) in data.withIndex()) {
-            val angle = 360F * datum
+            val fullAngle = 360F * datum
+            // Текущий прогресс для этого сегмента
+            val currentProgress = when {
+                index < currentAnimatingSegment -> 1F  // Завершённые сегменты
+                index == currentAnimatingSegment -> {  // Текущий анимируемый сегмент
+                    segmentProgress.getOrElse(index) { 0F }
+                }
+                else -> 0F  // Будущие сегменты
+            }
+
+            val angle = fullAngle * currentProgress
             paint.color = colors.getOrNull(index) ?: randomColor()
             canvas.drawArc(
                 oval,
                 startFrom,
-                angle * progress,
+                angle,
                 false,
                 paint
             )
-            startFrom += angle
+            startFrom += fullAngle
         }
 
         // Рисуем точку-индикатор вверху (на 12 часов) цветом первого сегмента
@@ -118,38 +128,72 @@ class StatsView @JvmOverloads constructor(
 
     private fun update() {
         // Останавливаем предыдущие анимации
-        valueAnimator?.let {
-            it.removeAllListeners()
-            it.cancel()
-        }
+        valueAnimator?.cancel()
 
-        progress = 0F
-        currentRotation = 0F
+        // Инициализируем прогресс сегментов
+        segmentProgress = MutableList(data.size) { 0F }
+        currentAnimatingSegment = 0
 
-        // Одна анимация: одновременно увеличиваем progress от 0 до 1 и rotation от 0 до 360
-        valueAnimator = ValueAnimator.ofFloat(0F, 1F).apply {
-            addUpdateListener { anim ->
-                val fraction = anim.animatedValue as Float
-                progress = fraction  // Заполнение идёт от 0 до 1
-                currentRotation = fraction * 360F // Поворот идёт от 0 до 360
-                invalidate()
-            }
-            duration = 5000  // Длительность анимации (можно настроить)
-            interpolator = LinearInterpolator()
-        }.also {
-            it.start()
-        }
+        // Запускаем анимацию первого сегмента
+        animateNextSegment()
+    }
 
+    // Паралельное заполнение
+//    private fun animateNextSegment() {
+//        if (currentAnimatingSegment >= data.size) {
+//            // Всё сегменты заполнены
+//            return
+//        }
+//
 //        valueAnimator = ValueAnimator.ofFloat(0F, 1F).apply {
-//            addUpdateListener { anim ->
-//                progress = anim.animatedValue as Float
+//            addUpdateListener { animation ->
+//                val fraction = animation.animatedValue as Float
+//                segmentProgress[currentAnimatingSegment] = fraction
+//
+//                // При повороте: currentRotation = fraction * 360F
 //                invalidate()
 //            }
-//            duration = 500
+//            addListener(object : android.animation.AnimatorListenerAdapter() {
+//                override fun onAnimationEnd(animation: android.animation.Animator) {
+//                    // Переходим к следующему сегменту
+//                    currentAnimatingSegment++
+//                    animateNextSegment()
+//                }
+//            })
+//            duration = 1000  // Длительность заполнения одного сегмента
 //            interpolator = LinearInterpolator()
 //        }.also {
 //            it.start()
 //        }
+//    }
+
+    // Альтернатива с поворотом одновременно с заполнением
+    private fun animateNextSegment() {
+        if (currentAnimatingSegment >= data.size) {
+            return
+        }
+
+        val startRotation = currentRotation
+        val endRotation = startRotation + 360F / data.size  // Поворот на угол одного сегмента
+
+        valueAnimator = ValueAnimator.ofFloat(0F, 1F).apply {
+            addUpdateListener { animation ->
+                val fraction = animation.animatedValue as Float
+                segmentProgress[currentAnimatingSegment] = fraction
+                currentRotation = startRotation + (endRotation - startRotation) * fraction
+                invalidate()
+            }
+            addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: android.animation.Animator) {
+                    currentAnimatingSegment++
+                    animateNextSegment()
+                }
+            })
+            duration = 1000
+            interpolator = LinearInterpolator()
+        }.also {
+            it.start()
+        }
     }
 
     private fun randomColor() = Random.nextInt(0xFF000000.toInt(), 0xFFFFFFFF.toInt())
