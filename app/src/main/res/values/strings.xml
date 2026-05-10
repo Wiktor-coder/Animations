@@ -1,3 +1,13 @@
 <resources>
     <string name="app_name">Animations</string>
+    <string name="animation_demo" translatable="false">Animation Demo</string>
+    <string name="translate" translatable="false">Translate</string>
+    <string name="alpha" translatable="false">Alpha</string>
+    <string name="scale" translatable="false">Scale</string>
+    <string name="rotate" translatable="false">Rotate</string>
+    <string name="combined_set" translatable="false">Combined Set</string>
+    <string name="property_anim" translatable="false">Property Anim</string>
+    <string name="viewproperty" translatable="false">ViewProperty</string>
+    <string name="animatorset" translatable="false">AnimatorSet</string>
+    <string name="reset" translatable="false">Reset</string>
 </resources>

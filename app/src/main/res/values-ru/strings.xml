@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Animations</string>
+    <string name="animation_demo">Демонстрация анимации</string>
+    <string name="translate">Переводить</string>
+    <string name="alpha">Альфа</string>
+    <string name="scale">Масштаб</string>
+    <string name="rotate">Вращать</string>
+    <string name="combined_set">Комбин-ый набор</string>
+    <string name="property_anim">Аним собствен-ти</string>
+    <string name="viewproperty">Свойство просмотра</string>
+    <string name="animatorset">Набор аниматоров</string>
+    <string name="reset">Сброс</string>
+</resources>

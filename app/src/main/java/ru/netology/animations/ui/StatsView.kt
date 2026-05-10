@@ -36,6 +36,34 @@ class StatsView @JvmOverloads constructor(
     private var segmentProgress = mutableListOf<Float>() // Прогрес для каждого сегмента
     private var currentAnimatingSegment = 0 // Какой сегмент сейчас анимируется
 
+    /**
+     * Кастомный метод для анимации прогресса заполнения
+     * Используется с ObjectAnimator
+     */
+    fun setProgress(value: Float) {
+        progress = value
+        invalidate()
+    }
+
+    /**
+     * Кастомный метод для анимации поворота
+     * Используется с ObjectAnimator
+     */
+    override fun setRotation(value: Float) {
+        currentRotation = value
+        invalidate()
+    }
+
+    /**
+     * Метод для получения текущего прогресса (нужен для ObjectAnimator)
+     */
+    fun getProgress(): Float = progress
+
+    /**
+     * Метод для получения текущего поворота (нужен для ObjectAnimator)
+     */
+    override fun getRotation(): Float = currentRotation
+
     init {
         context.withStyledAttributes(attrs, R.styleable.StatsView) {
             lineWidth = getDimension(R.styleable.StatsView_lineWidth, lineWidth)

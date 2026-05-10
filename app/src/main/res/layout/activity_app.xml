@@ -1,24 +1,96 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     tools:context=".ui.AppActivity">
 
-    <TextView
-        android:id="@+id/label"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="top|center_horizontal" />
+        android:orientation="vertical"
+        android:padding="16dp">
 
-    <ru.netology.animations.ui.StatsView
-        android:id="@+id/stats"
-        android:layout_width="300dp"
-        android:layout_height="300dp"
-        android:layout_gravity="center"
-        app:lineWidth="20dp"
-        app:fontSize="50dp"
-        app:colors="@array/colors"
-        />
-</FrameLayout>
+        <TextView
+            android:id="@+id/label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:text="@string/animation_demo"
+            android:textSize="18sp" />
+
+        <ru.netology.animations.ui.StatsView
+            android:id="@+id/stats"
+            android:layout_width="300dp"
+            android:layout_height="300dp"
+            android:layout_gravity="center"
+            android:layout_margin="32dp"
+            app:lineWidth="20dp"
+            app:fontSize="40dp"
+            app:colors="@array/colors" />
+
+        <GridLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:columnCount="2"
+            android:rowCount="4">
+
+            <Button
+                android:id="@+id/btnTranslate"
+                android:text="@string/translate"
+                android:layout_columnSpan="1"
+                android:layout_margin="4dp" />
+            <Button
+                android:id="@+id/btnCombined"
+                android:text="@string/combined_set"
+                android:layout_columnSpan="1"
+                android:layout_margin="4dp" />
+
+            <Button
+                android:id="@+id/btnRotate"
+                android:text="@string/rotate"
+                android:layout_columnSpan="1"
+                android:layout_margin="4dp" />
+
+            <Button
+                android:id="@+id/btnProperty"
+                android:text="@string/property_anim"
+                android:layout_columnSpan="1"
+                android:layout_margin="4dp" />
+
+            <Button
+                android:id="@+id/btnViewProperty"
+                android:text="@string/viewproperty"
+                android:layout_columnSpan="1"
+                android:layout_margin="4dp" />
+
+            <Button
+                android:id="@+id/btnAlpha"
+                android:text="@string/alpha"
+                android:layout_columnSpan="1"
+                android:layout_margin="4dp" />
+
+            <Button
+                android:id="@+id/btnAnimatorSet"
+                android:text="@string/animatorset"
+                android:layout_columnSpan="1"
+                android:layout_margin="4dp" />
+
+
+            <Button
+                android:id="@+id/btnScale"
+                android:text="@string/scale"
+                android:layout_columnSpan="1"
+                android:layout_margin="4dp" />
+
+            <Button
+                android:id="@+id/btnReset"
+                android:text="@string/reset"
+                android:layout_columnSpan="2"
+                android:layout_margin="4dp"
+                android:backgroundTint="#FF0000" />
+
+        </GridLayout>
+    </LinearLayout>
+</ScrollView>
